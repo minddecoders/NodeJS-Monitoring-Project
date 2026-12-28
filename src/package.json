@@ -14,7 +14,7 @@
   "private": true,
   "scripts": {
     "start": "node --expose_gc server.mjs",
-    "test:cov": "jest --coverage --coverageReporters=lcov --coverageReporters=text --forceExit",
+     "test:cov": "NODE_ENV=test NODE_OPTIONS=--experimental-vm-modules jest --coverage --coverageReporters=lcov --coverageReporters=text --forceExit",
     "sonar": "sonar",
     "start-bg": "node server.mjs &",
     "watch": "nodemon",
@@ -53,7 +53,7 @@
     "projectName": "NodeJS Monitoring Project",
     "sources": ".",
     "tests": "tests",
-    "test.inclusions": "**/*.test.js",
+    "test.inclusions": "**/*.test.js,**/*.test.mjs",
     "exclusions": "**/node_modules/**,**/tests/**,**/*.http,**/coverage/**",
     "javascript.lcov.reportPaths": "coverage/lcov.info"
   }
