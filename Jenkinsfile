@@ -34,17 +34,10 @@ pipeline {
             }
         }
 
-        stage('Integration Tests') {
+           stage('Test & Coverage') {
             steps {
                 dir('src') {
-                    // Starts the server on port 3000 in background, runs httpYac tests, then stops server
-                    sh '''
-                        npm start &
-                        SERVER_PID=$!
-                        sleep 3
-                        npm test || true
-                        kill $SERVER_PID || true
-                    '''
+                    sh 'npm run test:cov'
                 }
             }
         }
