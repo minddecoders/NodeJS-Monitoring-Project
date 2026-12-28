@@ -1,5 +1,5 @@
 pipeline {
-    agent { label 'agent-1' }
+    agent any
 
     tools {
         // Must match the NodeJS tool name in Manage Jenkins -> Tools
