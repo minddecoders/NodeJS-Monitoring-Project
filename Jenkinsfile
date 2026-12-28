@@ -1,8 +1,11 @@
+
 pipeline {
-    agent any
+    agent {
+        label any
+    }
 
     tools {
-        // Must match the NodeJS tool name in Manage Jenkins -> Tools
+        // Jenkins → Manage Jenkins → Tools
         nodejs 'node-20'
     }
 
@@ -10,7 +13,12 @@ pipeline {
         SONAR_SERVER_NAME = 'sonarqube'
     }
 
+    options {
+        timestamps()
+    }
+
     stages {
+
         stage('Checkout') {
             steps {
                 checkout scm
@@ -20,7 +28,7 @@ pipeline {
         stage('Install Dependencies') {
             steps {
                 dir('src') {
-                    sh 'npm install'
+                    sh 'npm ci'
                 }
             }
         }
@@ -28,16 +36,29 @@ pipeline {
         stage('Lint') {
             steps {
                 dir('src') {
-                    // Runs the linter defined in your Makefile/package.json
-                    sh 'npm run lint || true'
+                    sh 'npm run lint'
                 }
             }
         }
 
-           stage('Test & Coverage') {
+        stage('Unit Testing & Coverage') {
             steps {
                 dir('src') {
                     sh 'npm run test:cov'
+                }
+            }
+
+            post {
+                always {
+                    // Publish LCOV coverage results in Jenkins
+                    recordCoverage(
+                        tools: [[
+                            parser: 'LCOV',
+                            pattern: 'src/coverage/lcov.info'
+                        ]],
+                        sourceDirectories: [[path: 'src']],
+                        sourceCodeRetention: 'LAST_BUILD'
+                    )
                 }
             }
         }
@@ -45,18 +66,14 @@ pipeline {
         stage('SonarQube Analysis') {
             steps {
                 dir('src') {
-                    // Automatically injects SONAR_HOST_URL and SONAR_TOKEN from Jenkins System settings
                     withSonarQubeEnv("${SONAR_SERVER_NAME}") {
-                        sh '''
-                            export SONAR_SCANNER_OPTS="-Xmx512m"
-                            npx sonar 
-                        '''
+                        sh 'npm run sonar'
                     }
                 }
             }
         }
 
-        stage('Quality Gate') {
+        stage('SonarQube Quality Gate') {
             steps {
                 timeout(time: 5, unit: 'MINUTES') {
                     waitForQualityGate abortPipeline: true
@@ -66,9 +83,18 @@ pipeline {
     }
 
     post {
+        always {
+            archiveArtifacts(
+                artifacts: 'src/coverage/**',
+                allowEmptyArchive: true,
+                fingerprint: true
+            )
+        }
+
         success {
             echo 'NodeJS Monitoring pipeline completed successfully!'
         }
+
         failure {
             echo 'Pipeline failed. Check the failed stage.'
         }
