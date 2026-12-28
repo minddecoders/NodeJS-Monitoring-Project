@@ -54,9 +54,10 @@ pipeline {
                 dir('src') {
                     // Automatically injects SONAR_HOST_URL and SONAR_TOKEN from Jenkins System settings
                     withSonarQubeEnv("${SONAR_SERVER_NAME}") {
-                        sh 'npx sonar -Dsonar.nodejs.executable=$(which node)'
-                        export SONAR_SCANNER_OPTS="-Xmx512m"
-                        npx sonar -Dsonar.nodejs.executable=/usr/bin/node
+                        sh '''
+                            export SONAR_SCANNER_OPTS="-Xmx512m"
+                            npx sonar -Dsonar.nodejs.executable=/usr/bin/node
+                        '''
                     }
                 }
             }
