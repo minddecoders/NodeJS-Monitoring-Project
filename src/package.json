@@ -43,6 +43,7 @@
     "@sonar/scan": "^4.2.4",
     "eslint-config-prettier": "^9.1.0",
     "httpyac": "^6.15.1",
+    "jest": "^30.5.2",
     "nodemon": "^3.1.7",
     "prettier": "^3.3.3"
   },
@@ -54,5 +55,6 @@
     "test.inclusions": "**/*.test.js",
     "exclusions": "**/node_modules/**,**/tests/**,**/*.http,**/coverage/**",
     "javascript.lcov.reportPaths": "coverage/lcov.info"
+    
   }
 }
