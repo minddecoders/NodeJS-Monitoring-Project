@@ -14,9 +14,9 @@ const DBNAME = process.env.TODO_MONGO_DB || "todoDb";
 const COLLECTION = "todos";
 let db;
 
-  //
-  // Connect to MongoDB server
-  //
+//
+// Connect to MongoDB server
+//
 (async function () {
   if (!process.env.TODO_MONGO_CONNSTR) return;
   try {

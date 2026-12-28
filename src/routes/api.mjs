@@ -100,13 +100,11 @@ router.get("/api/monitoringdata", async function (req, res, next) {
 
     return res.status(200).send(data);
   } catch (e) {
-    return res
-      .status(500)
-      .send({
-        error: true,
-        title: "Monitoring API error",
-        message: e.toString(),
-      });
+    return res.status(500).send({
+      error: true,
+      title: "Monitoring API error",
+      message: e.toString(),
+    });
   }
 });
 
