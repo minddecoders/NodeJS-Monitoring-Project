@@ -47,21 +47,6 @@ pipeline {
                 }
             }
 
-            post {
-                always {
-                    // Publish LCOV coverage results in Jenkins
-                    recordCoverage(
-                        tools: [[
-                            parser: 'LCOV',
-                            pattern: 'src/coverage/lcov.info'
-                        ]],
-                        sourceDirectories: [[path: 'src']],
-                        sourceCodeRetention: 'LAST_BUILD'
-                    )
-                }
-            }
-        }
-
         stage('SonarQube Analysis') {
             steps {
                 dir('src') {
