@@ -56,7 +56,7 @@ pipeline {
                     withSonarQubeEnv("${SONAR_SERVER_NAME}") {
                         sh '''
                             export SONAR_SCANNER_OPTS="-Xmx512m"
-                            npx sonar -Dsonar.nodejs.executable=/usr/bin/node
+                            npx sonar 
                         '''
                     }
                 }
