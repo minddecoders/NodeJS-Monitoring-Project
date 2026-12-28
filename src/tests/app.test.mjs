@@ -16,4 +16,14 @@ describe("NodeJS Monitoring App Routes", () => {
     const res = await request(app).get("/monitor");
     expect(res.statusCode).toBe(200);
   });
+
+  test("GET /tools returns 200 OK", async () => {
+    const res = await request(app).get("/tools");
+    expect(res.statusCode).toBe(200);
+  });
+
+  test("GET /nonexistent returns 404", async () => {
+    const res = await request(app).get("/nonexistent");
+    expect(res.statusCode).toBe(404);
+  });
 });
