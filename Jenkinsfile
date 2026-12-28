@@ -46,6 +46,7 @@ pipeline {
                     sh 'npm run test:cov'
                 }
             }
+        }
 
         stage('SonarQube Analysis') {
             steps {
