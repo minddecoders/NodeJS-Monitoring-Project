@@ -20,7 +20,7 @@ pipeline {
         stage('Install Dependencies') {
             steps {
                 dir('src') {
-                    sh 'npm ci'
+                    sh 'npm install'
                 }
             }
         }
