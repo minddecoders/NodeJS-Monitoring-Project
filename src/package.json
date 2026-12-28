@@ -46,10 +46,13 @@
     "nodemon": "^3.1.7",
     "prettier": "^3.3.3"
   },
-    "sonar": {
+      "sonar": {
     "projectKey": "NodeJS-Monitoring-Project",
     "projectName": "NodeJS Monitoring Project",
     "sources": ".",
-    "exclusions": "**/node_modules/**,**/tests/**,**/*.http"
+    "tests": "tests",
+    "test.inclusions": "**/*.test.js",
+    "exclusions": "**/node_modules/**,**/tests/**,**/*.http,**/coverage/**",
+    "javascript.lcov.reportPaths": "coverage/lcov.info"
   }
 }
