@@ -1,0 +1,10 @@
+.git
+.github
+Jenkinsfile
+README.md
+LICENSE
+*.Zone.Identifier
+src/node_modules
+src/coverage
+src/tests
+src/.env
