@@ -1,0 +1,65 @@
+
+name: NodeJS DevSecOps Pipeline
+
+on:
+    workflow_dispatch:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  source-security:
+    name: Source Security
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: Checkout repository
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # Step 2: Check runner environment
+      - name: Check Runner Environment
+        run: |
+          echo "Runner information"
+          uname -a
+          git --version
+          docker --version
+          echo "Current directory:"
+          pwd
+          echo "Repository files:"
+          ls -la
+
+      # Step 3: Gitleaks secret scanning
+      - name: Gitleaks Secret Scanning
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # Step 4: Generate Gitleaks JSON report
+      - name: Generate Gitleaks JSON Report
+        if: always()
+        run: |
+          gitleaks detect \
+            --source . \
+            --log-opts="--all" \
+            --report-format json \
+            --report-path gitleaks-report.json \
+            --exit-code 0
+
+      # Step 5: Upload Gitleaks report
+      - name: Upload Gitleaks Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gitleaks-security-report
+          path: gitleaks-report.json
+          if-no-files-found: warn
+          retention-days: 30
