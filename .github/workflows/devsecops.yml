@@ -1,8 +1,9 @@
-
 name: NodeJS DevSecOps Pipeline
 
 on:
-    workflow_dispatch:
+  workflow_dispatch:
+
+  push:
     branches:
       - main
 
@@ -37,29 +38,18 @@ jobs:
           echo "Repository files:"
           ls -la
 
-      # Step 3: Gitleaks secret scanning
+      # Step 3: Gitleaks secret scanning (generates results.sarif automatically)
       - name: Gitleaks Secret Scanning
         uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      # Step 4: Generate Gitleaks JSON report
-      - name: Generate Gitleaks JSON Report
-        if: always()
-        run: |
-          gitleaks detect \
-            --source . \
-            --log-opts="--all" \
-            --report-format json \
-            --report-path gitleaks-report.json \
-            --exit-code 0
-
-      # Step 5: Upload Gitleaks report
+      # Step 4: Upload Gitleaks report artifact
       - name: Upload Gitleaks Report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: gitleaks-security-report
-          path: gitleaks-report.json
+          path: results.sarif
           if-no-files-found: warn
           retention-days: 30
