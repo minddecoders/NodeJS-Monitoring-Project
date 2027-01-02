@@ -139,5 +139,37 @@ jobs:
         timeout-minutes: 5
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}       
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }} 
 
+  trivy-fs-scan:
+    name: Trivy Filesystem Scan
+    runs-on: self-hosted
+    needs: sonarqube-analysis
+
+    steps:
+      # Step 1: Checkout repository
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      # Step 2: Scan Node.js project dependencies
+      - name: Trivy Filesystem Vulnerability Scan
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: src
+          scanners: vuln,misconfig
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          format: sarif
+          output: trivy-results.sarif
+          exit-code: '0'
+
+      # Step 3: Upload Trivy report
+      - name: Upload Trivy Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-filesystem-report
+          path: trivy-results.sarif
+          if-no-files-found: warn
+          retention-days: 30
